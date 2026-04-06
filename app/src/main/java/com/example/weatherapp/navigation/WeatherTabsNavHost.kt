@@ -1,6 +1,5 @@
 package com.example.weatherapp.navigation
 
-import FavoritesScreen
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -17,6 +16,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.weatherapp.ui.FavoritesScreen
 import com.example.weatherapp.ui.LocationPermissionScreen
 import com.example.weatherapp.ui.MainScreen
 import com.example.weatherapp.ui.SearchByNameScreen
@@ -24,25 +24,22 @@ import com.example.weatherapp.ui.WeatherScreen
 import com.example.weatherapp.viewmodel.WeatherViewModel
 
 sealed class WeatherTab(val title: String, val route: String) {
-    object Main : WeatherTab("Home", "main")
-    object Search : WeatherTab("Search", "search_by_name")
-    object Weather : WeatherTab("Weather", "weather")
-    object Favorites : WeatherTab("Favorites", "favorites") // Ny flik
+    data object Main : WeatherTab("Home", "main")
+    data object Search : WeatherTab("Search", "search_by_name")
+    data object Weather : WeatherTab("Weather", "weather")
+    data object Favorites : WeatherTab("Favorites", "favorites")
 }
 
-val weatherTabs = listOf(
+private val weatherTabs = listOf(
     WeatherTab.Main,
     WeatherTab.Search,
     WeatherTab.Weather,
-    WeatherTab.Favorites // Lägg till den nya fliken i listan
+    WeatherTab.Favorites
 )
 
 @Composable
 fun WeatherTabsNavHost(viewModel: WeatherViewModel = hiltViewModel()) {
     val navController = rememberNavController()
-
-
-    // Spara flikens route istället för WeatherTab-objektet
     var selectedTabRoute by rememberSaveable { mutableStateOf(WeatherTab.Main.route) }
 
     val selectedTab = weatherTabs.find { it.route == selectedTabRoute } ?: WeatherTab.Main
@@ -87,12 +84,13 @@ fun WeatherTabsNavHost(viewModel: WeatherViewModel = hiltViewModel()) {
                     }
                 )
             }
+
             composable(WeatherTab.Search.route) {
                 SearchByNameScreen(
                     onPlaceSelected = { lat, lon ->
                         viewModel.updateLatitude(lat.toString())
                         viewModel.updateLongitude(lon.toString())
-                        viewModel.fetchWeather(lat, lon) // Hämta väderdata för vald plats
+                        viewModel.fetchWeather(lat, lon)
                         selectedTabRoute = WeatherTab.Weather.route
                         navController.navigate(WeatherTab.Weather.route) {
                             launchSingleTop = true
@@ -102,10 +100,12 @@ fun WeatherTabsNavHost(viewModel: WeatherViewModel = hiltViewModel()) {
                     viewModel = viewModel
                 )
             }
+
             composable(WeatherTab.Weather.route) {
                 WeatherScreen(viewModel = viewModel)
             }
-            composable(WeatherTab.Favorites.route) { // Lägg till den nya fliken
+
+            composable(WeatherTab.Favorites.route) {
                 FavoritesScreen(
                     onPlaceSelected = { lat, lon ->
                         viewModel.updateLatitude(lat.toString())
@@ -120,11 +120,11 @@ fun WeatherTabsNavHost(viewModel: WeatherViewModel = hiltViewModel()) {
                     viewModel = viewModel
                 )
             }
+
             composable("location_permission") {
                 LocationPermissionScreen(
                     viewModel = viewModel,
                     onPermissionResult = {
-                        // När användaren klickar klart, gå tillbaka till Main
                         navController.popBackStack()
                     }
                 )
@@ -132,4 +132,3 @@ fun WeatherTabsNavHost(viewModel: WeatherViewModel = hiltViewModel()) {
         }
     }
 }
-

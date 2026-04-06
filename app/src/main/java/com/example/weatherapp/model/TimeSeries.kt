@@ -1,6 +1,7 @@
 package com.example.weatherapp.model
 
 data class TimeSeries(
-    val validTime: String,
-    val parameters: List<Parameter>
+    val time: String,
+    val intervalParametersStartTime: String?,
+    val data: WeatherDataPoint
 )
